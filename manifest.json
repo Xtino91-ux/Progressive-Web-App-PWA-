@@ -1,25 +1,10 @@
 {
-  "name": "FitScience AI - Schede Allenamento",
+  "name": "FitScience AI",
   "short_name": "FitScience AI",
-  "description": "Generatore PWA di schede di allenamento scientifiche (ACSM/NSCA) basato su Gemini.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#0f172a",
-  "orientation": "portrait-primary",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230f172a'/><text y='.68em' x='50%' text-anchor='middle' font-size='110' fill='%2310b981'>⚡</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230f172a'/><text y='.68em' x='50%' text-anchor='middle' font-size='290' fill='%2310b981'>⚡</text></svg>",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "icons": []
 }
