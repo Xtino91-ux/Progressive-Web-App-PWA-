@@ -1,348 +1,304 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FitScience AI - Schede Allenamento</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><text y='.68em' x='50%' text-anchor='middle' font-size='55' fill='%2310b981'>⚡</text></svg>">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        .prose h2 { font-size: 1.25rem; font-weight: 700; color: #10b981; margin-top: 1.25rem; margin-bottom: 0.5rem; border-bottom: 1px solid #334155; padding-bottom: 0.25rem; }
-        .prose h3 { font-size: 1.1rem; font-weight: 600; color: #f8fafc; margin-top: 1rem; margin-bottom: 0.25rem; }
-        .prose table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; display: block; overflow-x: auto; }
-        .prose th, .prose td { border: 1px solid #334155; padding: 0.5rem; text-align: left; }
-        .prose th { background-color: #1e293b; color: #10b981; }
-        .prose ul { list-style-type: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
-        .prose p { margin-bottom: 0.5rem; line-height: 1.5; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitScience AI</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    :root { --bg:#020617; --card:#0f172a; --card2:#1e293b; --border:#334155; --txt:#f1f5f9; --mut:#94a3b8; --acc:#10b981; --err:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+    header { position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:var(--card); border-bottom:1px solid var(--border); }
+    h1 { margin:0; font-size:18px; color:var(--acc); }
+    .sub { font-size:11px; color:var(--mut); }
+    button { font:inherit; cursor:pointer; border:1px solid var(--border); border-radius:10px; padding:9px 12px; background:var(--card2); color:var(--txt); }
+    button.primary { background:var(--acc); color:#020617; border:none; font-weight:700; width:100%; padding:13px; }
+    button.danger { color:#fca5a5; background:#450a0a; border-color:#7f1d1d; }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--err); margin-left:6px; vertical-align:middle; }
+    .dot.ok { background:var(--acc); }
+    main { max-width:720px; margin:0 auto; padding:16px; display:grid; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; display:grid; gap:12px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    label { display:block; font-size:12px; color:var(--mut); margin-bottom:4px; }
+    input, select, textarea { width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--txt); font:inherit; }
+    .errbox { display:none; background:#450a0a; border:1px solid #dc2626; color:#fecaca; padding:12px; border-radius:12px; font-size:12px; white-space:pre-wrap; word-break:break-word; }
+    .okbox { display:none; background:#064e3b; border:1px solid var(--acc); color:#d1fae5; padding:10px; border-radius:10px; font-size:12px; }
+    .output { white-space:pre-wrap; line-height:1.5; font-size:14px; }
+    .modal-bg { display:none; position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.82); padding:16px; align-items:center; justify-content:center; }
+    .modal-bg.open { display:flex; }
+    .modal { width:100%; max-width:440px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; display:grid; gap:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .row > * { flex:1; }
+    .hist-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--bg); }
+    .small { font-size:11px; color:var(--mut); }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
-
-    <!-- Header -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 px-4 py-3 flex justify-between items-center">
-        <div>
-            <h1 class="text-lg font-bold tracking-tight text-emerald-400">FitScience AI</h1>
-            <p class="text-[11px] text-slate-400">Protocolli ACSM / NSCA / Evidence-Based</p>
-        </div>
-        <button id="openSettingsBtn" type="button" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-1.5 transition cursor-pointer">
-            <span>⚙️ API Key</span>
-            <span id="keyStatusDot" class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
-        </button>
-    </header>
-
-    <!-- Main Container -->
-    <main class="flex-1 p-4 max-w-2xl mx-auto w-full space-y-6 pb-20">
-
-        <!-- Avviso API Key mancante -->
-        <div id="apiWarning" class="bg-amber-950/60 border border-amber-700/70 rounded-xl p-3 text-xs text-amber-200 flex items-center justify-between gap-2">
-            <span>Configura la tua chiave API Gemini in alto a destra per generare le schede. Verrà salvata solo sul tuo telefono.</span>
-        </div>
-
-        <!-- Box Errore Visibile -->
-        <div id="errorBox" style="display: none;" class="bg-red-950/80 border border-red-700 rounded-xl p-3.5 text-xs text-red-200 space-y-1">
-            <div class="font-bold text-red-300">Errore durante l'operazione</div>
-            <div id="errorMessage" class="break-words font-mono"></div>
-        </div>
-
-        <!-- Form Parametri -->
-        <section class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-lg space-y-4">
-            <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Parametri Atleta</h2>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Età</label>
-                    <input type="number" id="age" value="35" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Altezza (cm)</label>
-                    <input type="number" id="height" value="175" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                </div>
-                <div class="col-span-2 sm:col-span-1">
-                    <label class="block text-xs text-slate-400 mb-1">Peso (kg)</label>
-                    <input type="number" id="weight" value="87" step="0.1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Obiettivo Primario</label>
-                    <select id="goal" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                        <option value="Ipertrofia muscolare bilanciata (forza e volume)">Ipertrofia muscolare & Forza</option>
-                        <option value="Forza massimale e progressione carichi">Forza massimale</option>
-                        <option value="Ricomposizione corporea">Ricomposizione corporea</option>
-                        <option value="Resistenza muscolare e condizionamento">Resistenza / Condizionamento</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Frequenza & Split</label>
-                    <select id="frequency" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                        <option value="3 giorni a settimana (Lunedì, Mercoledì, Venerdì)">3 gg/sett (Lun/Mer/Ven)</option>
-                        <option value="4 giorni a settimana (Upper/Lower)">4 gg/sett (Upper/Lower)</option>
-                        <option value="5 giorni a settimana (Push/Pull/Legs/Upper/Lower)">5 gg/sett (PPL + UL)</option>
-                        <option value="2 giorni a settimana (Full Body)">2 gg/sett (Full Body)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Livello di Esperienza</label>
-                    <select id="level" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                        <option value="Intermedio">Intermedio</option>
-                        <option value="Principiante">Principiante</option>
-                        <option value="Avanzato">Avanzato</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Attrezzatura</label>
-                    <select id="equipment" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-                        <option value="Palestra commerciale completa (bilancieri, manubri, cavi, macchine)">Palestra completa</option>
-                        <option value="Home Gym (bilanciere, rack, manubri, panca)">Home Gym (Pesi liberi)</option>
-                        <option value="Corpo libero / Calisthenics">Corpo libero</option>
-                    </select>
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs text-slate-400 mb-1">Focus Muscolari / Note / Carichi attuali</label>
-                <textarea id="notes" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">Focus equilibrato su braccia, avambracci, cosce e glutei. Includere varianti con fermo in basso (paused reps) se utili per l'attivazione.</textarea>
-            </div>
-
-            <button id="generateBtn" type="button" class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold py-3 rounded-xl transition flex justify-center items-center gap-2 shadow-md cursor-pointer">
-                <span>⚡ Genera Scheda Scientifica</span>
-            </button>
-        </section>
-
-        <!-- Loader -->
-        <div id="loader" style="display: none;" class="text-center py-8 space-y-3">
-            <div class="inline-block w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-sm text-slate-400">Elaborazione protocollo con <span id="activeModelLabel" class="text-emerald-400 font-mono">gemini-3.5-flash-lite</span>...</p>
-        </div>
-
-        <!-- Output Scheda -->
-        <section id="resultSection" style="display: none;" class="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-lg space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Scheda Generata</h2>
-                <button id="saveWorkoutBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-200 transition cursor-pointer">
-                    💾 Salva in locale
-                </button>
-            </div>
-            <div id="workoutOutput" class="prose prose-invert max-w-none text-sm text-slate-200"></div>
-        </section>
-
-        <!-- Storico Salvato -->
-        <section id="historySection" style="display: none;" class="space-y-3">
-            <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-1">Schede Salvate nel Dispositivo</h2>
-            <div id="historyList" class="space-y-2"></div>
-        </section>
-
-    </main>
-
-    <!-- Modal Impostazioni API Key -->
-    <div id="settingsModal" style="display: none;" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div id="settingsCard" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div class="flex justify-between items-center">
-                <h3 class="text-base font-bold text-slate-100">Configurazione API Gemini</h3>
-                <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white text-2xl leading-none px-1 cursor-pointer">&times;</button>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-                La chiave resta salvata solo in <code class="text-emerald-400">localStorage</code> su questo telefono.
-            </p>
-            <div>
-                <label class="block text-xs text-slate-300 mb-1">Google Gemini API Key</label>
-                <input type="password" id="apiKeyInput" autocomplete="off" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none">
-            </div>
-            <div>
-                <label class="block text-xs text-slate-300 mb-1">Modello AI</label>
-                <input type="text" id="modelInput" list="modelSuggestions" value="gemini-3.5-flash-lite" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-emerald-400 focus:border-emerald-500 focus:outline-none">
-                <datalist id="modelSuggestions">
-                    <option value="gemini-3.5-flash-lite"></option>
-                    <option value="gemini-2.5-flash-lite"></option>
-                    <option value="gemini-2.5-flash"></option>
-                </datalist>
-            </div>
-            <div id="modalFeedback" class="text-xs text-emerald-400 min-h-[1rem]"></div>
-            <div class="flex gap-2 pt-1">
-                <button id="clearKeyBtn" type="button" class="flex-1 bg-slate-800 hover:bg-red-900/50 text-red-400 text-xs font-semibold py-2.5 rounded-lg border border-slate-700 transition cursor-pointer">Rimuovi Key</button>
-                <button id="saveKeyBtn" type="button" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold py-2.5 rounded-lg transition cursor-pointer">Salva sul telefono</button>
-            </div>
-        </div>
+<body>
+  <header>
+    <div>
+      <h1>FitScience AI</h1>
+      <div class="sub">ACSM / NSCA · <span id="jsStatus">JS OK</span></div>
     </div>
+    <button type="button" id="openApiBtn" onclick="openApiModal()">
+      API Key <span id="keyDot" class="dot"></span>
+    </button>
+  </header>
 
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
+  <main>
+    <div id="errBox" class="errbox"></div>
+    <div id="okBox" class="okbox"></div>
 
-        const STORAGE_KEY_API = 'fitscience_gemini_api_key';
-        const STORAGE_KEY_MODEL = 'fitscience_gemini_model';
-        const STORAGE_KEY_HISTORY = 'fitscience_saved_workouts';
+    <section class="card">
+      <div class="grid2">
+        <div><label>Età</label><input id="age" type="number" value="35"></div>
+        <div><label>Altezza (cm)</label><input id="height" type="number" value="175"></div>
+      </div>
+      <div class="grid2">
+        <div><label>Peso (kg)</label><input id="weight" type="number" step="0.1" value="87"></div>
+        <div>
+          <label>Frequenza</label>
+          <select id="frequency">
+            <option value="3 giorni (Lun/Mer/Ven)">3 gg (Lun/Mer/Ven)</option>
+            <option value="4 giorni (Upper/Lower)">4 gg (Upper/Lower)</option>
+            <option value="5 giorni (PPL + UL)">5 gg (PPL + UL)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label>Obiettivo</label>
+          <select id="goal">
+            <option value="Ipertrofia e forza bilanciate">Ipertrofia & Forza</option>
+            <option value="Forza massimale">Forza massimale</option>
+            <option value="Ricomposizione corporea">Ricomposizione</option>
+          </select>
+        </div>
+        <div>
+          <label>Livello</label>
+          <select id="level">
+            <option value="Intermedio">Intermedio</option>
+            <option value="Principiante">Principiante</option>
+            <option value="Avanzato">Avanzato</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label>Attrezzatura</label>
+        <select id="equipment">
+          <option value="Palestra commerciale completa">Palestra completa</option>
+          <option value="Home gym (bilanciere, rack, manubri)">Home gym</option>
+          <option value="Corpo libero">Corpo libero</option>
+        </select>
+      </div>
+      <div>
+        <label>Focus / Note / Carichi</label>
+        <textarea id="notes" rows="2">Focus braccia, avambracci, cosce e glutei; includere paused reps dove utili.</textarea>
+      </div>
+      <button type="button" class="primary" id="genBtn" onclick="generateWorkout()">⚡ Genera Scheda Scientifica</button>
+    </section>
 
-        const settingsModal = document.getElementById('settingsModal');
-        const openSettingsBtn = document.getElementById('openSettingsBtn');
-        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-        const apiKeyInput = document.getElementById('apiKeyInput');
-        const modelInput = document.getElementById('modelInput');
-        const modalFeedback = document.getElementById('modalFeedback');
-        const saveKeyBtn = document.getElementById('saveKeyBtn');
-        const clearKeyBtn = document.getElementById('clearKeyBtn');
-        const keyStatusDot = document.getElementById('keyStatusDot');
-        const apiWarning = document.getElementById('apiWarning');
-        const errorBox = document.getElementById('errorBox');
-        const errorMessage = document.getElementById('errorMessage');
-        const generateBtn = document.getElementById('generateBtn');
-        const loader = document.getElementById('loader');
-        const activeModelLabel = document.getElementById('activeModelLabel');
-        const resultSection = document.getElementById('resultSection');
-        const workoutOutput = document.getElementById('workoutOutput');
-        const saveWorkoutBtn = document.getElementById('saveWorkoutBtn');
-        const historySection = document.getElementById('historySection');
-        const historyList = document.getElementById('historyList');
+    <section class="card" id="outCard" style="display:none;">
+      <div class="row" style="align-items:center;">
+        <strong>Scheda generata</strong>
+        <button type="button" onclick="saveCurrent()">💾 Salva</button>
+      </div>
+      <div id="outText" class="output"></div>
+    </section>
 
-        let currentMarkdown = '';
+    <section class="card" id="histCard" style="display:none;">
+      <strong>Schede salvate</strong>
+      <div id="histList" style="display:grid; gap:8px;"></div>
+    </section>
+  </main>
 
-        function showError(msg) {
-            errorMessage.textContent = msg;
-            errorBox.style.display = 'block';
-        }
+  <div id="apiModal" class="modal-bg" onclick="if(event.target===this)closeApiModal()">
+    <div class="modal">
+      <div class="row" style="align-items:center;">
+        <strong>Impostazioni API (solo locale)</strong>
+        <button type="button" onclick="closeApiModal()" style="flex:0 0 auto;">✕</button>
+      </div>
+      <div>
+        <label>Gemini API Key</label>
+        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy...">
+      </div>
+      <div>
+        <label>Modello</label>
+        <input id="modelInput" type="text" value="gemini-3.5-flash-lite">
+        <div class="small">Puoi testare i modelli disponibili per la tua chiave con il tasto qui sotto.</div>
+      </div>
+      <div id="modalMsg" class="small"></div>
+      <div class="row">
+        <button type="button" onclick="testModels()">🔍 Verifica Modelli</button>
+        <button type="button" class="primary" style="width:auto;" onclick="saveApiSettings()">Salva</button>
+      </div>
+      <div class="row">
+        <button type="button" class="danger" onclick="clearApiKey()">Rimuovi Key</button>
+        <button type="button" onclick="resetAppCache()">🔄 Reset SW & Cache</button>
+      </div>
+    </div>
+  </div>
 
-        function clearError() {
-            errorMessage.textContent = '';
-            errorBox.style.display = 'none';
-        }
+  <script>
+    const K_API = 'fitscience_api_key';
+    const K_MOD = 'fitscience_model';
+    const K_HIS = 'fitscience_history';
+    let lastWorkout = '';
 
-        function safeStorageGet(key) {
-            try { return localStorage.getItem(key); } catch (_) { return null; }
-        }
+    window.addEventListener('error', (e) => showErr('JS Error: ' + (e.message || e.filename)));
+    window.addEventListener('unhandledrejection', (e) => showErr('Promise Error: ' + (e.reason?.message || e.reason)));
 
-        function safeStorageSet(key, val) {
-            try { localStorage.setItem(key, val); return true; } catch (_) { return false; }
-        }
+    function showErr(msg) {
+      const el = document.getElementById('errBox');
+      el.textContent = msg;
+      el.style.display = 'block';
+      document.getElementById('okBox').style.display = 'none';
+    }
+    function showOk(msg) {
+      const el = document.getElementById('okBox');
+      el.textContent = msg;
+      el.style.display = 'block';
+      document.getElementById('errBox').style.display = 'none';
+    }
+    function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
 
-        function safeStorageRemove(key) {
-            try { localStorage.removeItem(key); } catch (_) {}
-        }
+    function refreshDot() {
+      const key = lsGet(K_API);
+      document.getElementById('keyDot').classList.toggle('ok', Boolean(key));
+    }
 
-        function updateKeyUI() {
-            const key = safeStorageGet(STORAGE_KEY_API);
-            const model = safeStorageGet(STORAGE_KEY_MODEL) || 'gemini-3.5-flash-lite';
-            modelInput.value = model;
-            activeModelLabel.textContent = model;
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = lsGet(K_API) || '';
+      document.getElementById('modelInput').value = lsGet(K_MOD) || 'gemini-3.5-flash-lite';
+      document.getElementById('modalMsg').textContent = '';
+      document.getElementById('apiModal').classList.add('open');
+    }
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.remove('open');
+    }
+    function saveApiSettings() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      const mod = document.getElementById('modelInput').value.trim() || 'gemini-3.5-flash-lite';
+      if (!key) { document.getElementById('modalMsg').textContent = 'Inserisci una chiave valida.'; return; }
+      if (!lsSet(K_API, key)) { document.getElementById('modalMsg').textContent = 'localStorage bloccato dal browser.'; return; }
+      lsSet(K_MOD, mod);
+      refreshDot();
+      closeApiModal();
+      showOk('API Key salvata in memoria locale.');
+    }
+    function clearApiKey() {
+      try { localStorage.removeItem(K_API); } catch {}
+      document.getElementById('apiKeyInput').value = '';
+      refreshDot();
+      document.getElementById('modalMsg').textContent = 'Chiave rimossa.';
+    }
 
-            if (key) {
-                keyStatusDot.classList.remove('bg-red-500');
-                keyStatusDot.classList.add('bg-emerald-500');
-                apiWarning.style.display = 'none';
-                apiKeyInput.value = key;
-            } else {
-                keyStatusDot.classList.remove('bg-emerald-500');
-                keyStatusDot.classList.add('bg-red-500');
-                apiWarning.style.display = 'flex';
-                apiKeyInput.value = '';
-            }
-        }
+    async function testModels() {
+      const key = document.getElementById('apiKeyInput').value.trim() || lsGet(K_API);
+      if (!key) { document.getElementById('modalMsg').textContent = 'Incolla prima la chiave API.'; return; }
+      document.getElementById('modalMsg').textContent = 'Controllo modelli...';
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || ('HTTP ' + res.status));
+        const names = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+          .map(m => m.name.replace('models/', ''))
+          .filter(n => n.includes('flash'));
+        document.getElementById('modalMsg').textContent = 'Disponibili: ' + (names.slice(0, 6).join(', ') || 'nessun flash');
+      } catch (e) {
+        document.getElementById('modalMsg').textContent = 'Errore: ' + e.message;
+      }
+    }
 
-        function openModal() {
-            modalFeedback.textContent = '';
-            updateKeyUI();
-            settingsModal.style.display = 'flex';
-            setTimeout(() => apiKeyInput.focus(), 50);
-        }
+    async function generateWorkout() {
+      const key = lsGet(K_API);
+      const mod = lsGet(K_MOD) || 'gemini-3.5-flash-lite';
+      if (!key) { openApiModal(); showErr('Configura prima la tua API Key.'); return; }
 
-        function closeModal() {
-            settingsModal.style.display = 'none';
-        }
+      const btn = document.getElementById('genBtn');
+      btn.disabled = true;
+      btn.textContent = 'Generazione in corso...';
 
-        openSettingsBtn.addEventListener('click', openModal);
-        closeSettingsBtn.addEventListener('click', closeModal);
-        settingsModal.addEventListener('click', (e) => {
-            if (e.target === settingsModal) closeModal();
+      const prompt = `Sei un preparatore atletico basato su evidenze (ACSM/NSCA). Crea una scheda in italiano con tabelle o elenchi chiari (Esercizio, Serie x Rip, RIR, Recupero, Note) e criteri di progressione.
+Dati: età ${age.value}, altezza ${height.value} cm, peso ${weight.value} kg, obiettivo ${goal.value}, frequenza ${frequency.value}, livello ${level.value}, attrezzatura ${equipment.value}.
+Note: ${notes.value}`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4 } })
         });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
-        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(`HTTP ${res.status} (${mod}): ${data.error?.message || 'Errore API'}`);
+        lastWorkout = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Risposta vuota.';
+        document.getElementById('outText').textContent = lastWorkout;
+        document.getElementById('outCard').style.display = 'grid';
+        showOk('Scheda generata con ' + mod + '.');
+      } catch (e) {
+        showErr(e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Genera Scheda Scientifica';
+      }
+    }
 
-        saveKeyBtn.addEventListener('click', () => {
-            const key = apiKeyInput.value.trim();
-            const model = modelInput.value.trim() || 'gemini-3.5-flash-lite';
-            if (!key) {
-                modalFeedback.className = 'text-xs text-red-400 min-h-[1rem]';
-                modalFeedback.textContent = 'Inserisci una chiave API valida.';
-                return;
-            }
-            const okKey = safeStorageSet(STORAGE_KEY_API, key);
-            safeStorageSet(STORAGE_KEY_MODEL, model);
-            if (!okKey) {
-                modalFeedback.className = 'text-xs text-amber-400 min-h-[1rem]';
-                modalFeedback.textContent = 'Memoria locale bloccata dal browser (es. navigazione privata).';
-                return;
-            }
-            updateKeyUI();
-            clearError();
-            modalFeedback.className = 'text-xs text-emerald-400 min-h-[1rem]';
-            modalFeedback.textContent = 'Salvata in locale.';
-            setTimeout(closeModal, 450);
-        });
+    function getHistory() { try { return JSON.parse(lsGet(K_HIS) || '[]'); } catch { return []; } }
+    function renderHistory() {
+      const h = getHistory();
+      document.getElementById('histCard').style.display = h.length ? 'grid' : 'none';
+      const list = document.getElementById('histList');
+      list.innerHTML = '';
+      h.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'hist-item';
+        div.innerHTML = `<div style="cursor:pointer;flex:1;" onclick="loadHist(${i})"><div>${item.title}</div><div class="small">${item.date}</div></div><button type="button" onclick="delHist(${i})">Elimina</button>`;
+        list.appendChild(div);
+      });
+    }
+    function saveCurrent() {
+      if (!lastWorkout) return;
+      const h = getHistory();
+      h.unshift({ title: frequency.value + ' · ' + goal.value, date: new Date().toLocaleString('it-IT'), text: lastWorkout });
+      lsSet(K_HIS, JSON.stringify(h.slice(0, 15)));
+      renderHistory();
+      showOk('Scheda salvata in locale.');
+    }
+    function loadHist(i) {
+      const h = getHistory();
+      if (!h[i]) return;
+      lastWorkout = h[i].text;
+      document.getElementById('outText').textContent = lastWorkout;
+      document.getElementById('outCard').style.display = 'grid';
+    }
+    function delHist(i) {
+      const h = getHistory();
+      h.splice(i, 1);
+      lsSet(K_HIS, JSON.stringify(h));
+      renderHistory();
+    }
 
-        clearKeyBtn.addEventListener('click', () => {
-            safeStorageRemove(STORAGE_KEY_API);
-            updateKeyUI();
-            modalFeedback.className = 'text-xs text-slate-300 min-h-[1rem]';
-            modalFeedback.textContent = 'Chiave rimossa.';
-        });
+    async function resetAppCache() {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      if (window.caches) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      location.reload();
+    }
 
-        generateBtn.addEventListener('click', async () => {
-            clearError();
-            const apiKey = safeStorageGet(STORAGE_KEY_API);
-            const model = safeStorageGet(STORAGE_KEY_MODEL) || 'gemini-3.5-flash-lite';
-
-            if (!apiKey) {
-                openModal();
-                modalFeedback.className = 'text-xs text-amber-400 min-h-[1rem]';
-                modalFeedback.textContent = 'Inserisci prima la tua API Key per generare la scheda.';
-                return;
-            }
-
-            const age = document.getElementById('age').value;
-            const height = document.getElementById('height').value;
-            const weight = document.getElementById('weight').value;
-            const goal = document.getElementById('goal').value;
-            const frequency = document.getElementById('frequency').value;
-            const level = document.getElementById('level').value;
-            const equipment = document.getElementById('equipment').value;
-            const notes = document.getElementById('notes').value;
-
-            const prompt = `Agisci come un preparatore atletico esperto e fisiologo dello sport.
-Crea una scheda di allenamento completa e scientificamente fondata (ACSM, NSCA, volume settimanale e sovraccarico progressivo).
-
-DATI ATLETA:
-- Età: ${age} anni | Altezza: ${height} cm | Peso: ${weight} kg
-- Livello: ${level}
-- Obiettivo: ${goal}
-- Frequenza / Split: ${frequency}
-- Attrezzatura: ${equipment}
-- Note, focus muscolari e carichi: ${notes}
-
-FORMATO DI RISPOSTA (italiano, Markdown):
-1. Introduzione tecnica (volume settimanale, RIR/intensità, progressione).
-2. Tabelle per ogni giorno: Esercizio | Serie x Ripetizioni | RIR / Intensità | Recupero | Note Tecniche.
-3. Criteri di sovraccarico progressivo.
-4. Riferimenti ai principi scientifici/istituzionali applicati.`;
-
-            loader.style.display = 'block';
-            resultSection.style.display = 'none';
-            generateBtn.disabled = true;
-
-            try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{
+    refreshDot();
+    renderHistory();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
