@@ -3,6 +3,7 @@
   "short_name": "FitScience AI",
   "description": "Generatore PWA di schede di allenamento scientifiche (ACSM/NSCA) basato su Gemini.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#0f172a",
