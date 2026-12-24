@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitScience AI - Schede Allenamento</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f172a'/><text y='.68em' x='50%' text-anchor='middle' font-size='55' fill='%2310b981'>⚡</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .prose h2 { font-size: 1.25rem; font-weight: 700; color: #10b981; margin-top: 1.25rem; margin-bottom: 0.5rem; border-bottom: 1px solid #334155; padding-bottom: 0.25rem; }
+        .prose h3 { font-size: 1.1rem; font-weight: 600; color: #f8fafc; margin-top: 1rem; margin-bottom: 0.25rem; }
+        .prose table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; display: block; overflow-x: auto; }
+        .prose th, .prose td { border: 1px solid #334155; padding: 0.5rem; text-align: left; }
+        .prose th { background-color: #1e293b; color: #10b981; }
+        .prose ul { list-style-type: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
+        .prose p { margin-bottom: 0.5rem; line-height: 1.5; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10 px-4 py-3 flex justify-between items-center">
+        <div>
+            <h1 class="text-lg font-bold tracking-tight text-emerald-400">FitScience AI</h1>
+            <p class="text-[11px] text-slate-400">Protocolli ACSM / NSCA / Evidence-Based</p>
+        </div>
+        <button id="openSettingsBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 flex items-center gap-1.5 transition">
+            <span>⚙️ API Key</span>
+            <span id="keyStatusDot" class="w-2 h-2 rounded-full bg-red-500"></span>
+        </button>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 p-4 max-w-2xl mx-auto w-full space-y-6 pb-20">
+
+        <!-- Avviso API Key mancante -->
+        <div id="apiWarning" class="hidden bg-amber-950/60 border border-amber-700/70 rounded-xl p-3 text-xs text-amber-200 flex items-center justify-between gap-2">
+            <span>Configura la tua chiave API Gemini in alto a destra per generare le schede. Verrà salvata solo sul tuo telefono.</span>
+        </div>
+
+        <!-- Form Parametri -->
+        <section class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-lg space-y-4">
+            <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Parametri Atleta</h2>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Età</label>
+                    <input type="number" id="age" value="35" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Altezza (cm)</label>
+                    <input type="number" id="height" value="175" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs text-slate-400 mb-1">Peso (kg)</label>
+                    <input type="number" id="weight" value="87" step="0.1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Obiettivo Primario</label>
+                    <select id="goal" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                        <option value="Ipertrofia muscolare bilanciata (forza e volume)">Ipertrofia muscolare & Forza</option>
+                        <option value="Forza massimale e progressione carichi">Forza massimale</option>
+                        <option value="Ricomposizione corporea">Ricomposizione corporea</option>
+                        <option value="Resistenza muscolare e condizionamento">Resistenza / Condizionamento</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Frequenza & Split</label>
+                    <select id="frequency" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                        <option value="3 giorni a settimana (Lunedì, Mercoledì, Venerdì - Upper/Lower/Full Body o Full Body)">3 gg/sett (Lun/Mer/Ven)</option>
+                        <option value="4 giorni a settimana (Upper/Lower)">4 gg/sett (Upper/Lower)</option>
+                        <option value="5 giorni a settimana (Push/Pull/Legs/Upper/Lower)">5 gg/sett (PPL + UL)</option>
+                        <option value="2 giorni a settimana (Full Body)">2 gg/sett (Full Body)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Livello di Esperienza</label>
+                    <select id="level" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                        <option value="Intermedio">Intermedio</option>
+                        <option value="Principiante">Principiante</option>
+                        <option value="Avanzato">Avanzato</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Attrezzatura</label>
+                    <select id="equipment" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                        <option value="Palestra commerciale completa (bilancieri, manubri, cavi, macchine)">Palestra completa</option>
+                        <option value="Home Gym (bilanciere, rack, manubri, panca)">Home Gym (Pesi liberi)</option>
+                        <option value="Corpo libero / Calisthenics">Corpo libero</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Focus Muscolari / Note / Carichi attuali</label>
+                <textarea id="notes" rows="2" placeholder="Es: Focus braccia, avambracci, cosce e glutei. Squat e RDL fino a 80 kg, Bulgarian split squat 20 kg per mano." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">Focus equilibrato su braccia, avambracci, cosce e glutei. Includere varianti con fermo in basso (paused reps) se utili per l'attivazione.</textarea>
+            </div>
+
+            <button id="generateBtn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition flex justify-center items-center gap-2 shadow-md">
+                <span>⚡ Genera Scheda Scientifica</span>
+            </button>
+        </section>
+
+        <!-- Loader -->
+        <div id="loader" class="hidden text-center py-8 space-y-3">
+            <div class="inline-block w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-sm text-slate-400">Elaborazione protocollo con <span class="text-emerald-400 font-mono">gemini-3.5-flash-lite</span>...</p>
+        </div>
+
+        <!-- Output Scheda -->
+        <section id="resultSection" class="hidden bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-lg space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Scheda Generata</h2>
+                <button id="saveWorkoutBtn" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-200 transition">
+                    💾 Salva in locale
+                </button>
+            </div>
+            <div id="workoutOutput" class="prose prose-invert max-w-none text-sm text-slate-200"></div>
+        </section>
+
+        <!-- Storico Salvato -->
+        <section id="historySection" class="hidden space-y-3">
+            <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-1">Schede Salvate nel Dispositivo</h2>
+            <div id="historyList" class="space-y-2"></div>
+        </section>
+
+    </main>
+
+    <!-- Modal Impostazioni API Key -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-base font-bold text-slate-100">Configurazione API Gemini</h3>
+                <button id="closeSettingsBtn" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                La tua chiave API viene salvata esclusivamente nella memoria locale (<code class="text-emerald-400">localStorage</code>) di questo dispositivo e non viene mai inviata altrove se non direttamente agli endpoint ufficiali Google AI.
+            </p>
+            <div>
+                <label class="block text-xs text-slate-300 mb-1">Google Gemini API Key</label>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs text-slate-300 mb-1">Modello AI</label>
+                <input type="text" id="modelInput" value="gemini-3.5-flash-lite" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-emerald-400 focus:border-emerald-500 focus:outline-none">
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button id="clearKeyBtn" class="flex-1 bg-slate-800 hover:bg-red-900/50 text-red-400 text-xs font-semibold py-2.5 rounded-lg border border-slate-700 transition">Rimuovi Key</button>
+                <button id="saveKeyBtn" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold py-2.5 rounded-lg transition">Salva sul telefono</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Registrazione Service Worker (PWA)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registrato:', reg.scope))
+                    .catch(err => console.log('Errore SW:', err));
+            });
+        }
+
+        const STORAGE_KEY_API = 'fitscience_gemini_api_key';
+        const STORAGE_KEY_MODEL = 'fitscience_gemini_model';
+        const STORAGE_KEY_HISTORY = 'fitscience_saved_workouts';
+
+        // Elementi DOM
+        const settingsModal = document.getElementById('settingsModal');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const modelInput = document.getElementById('modelInput');
+        const saveKeyBtn = document.getElementById('saveKeyBtn');
+        const clearKeyBtn = document.getElementById('clearKeyBtn');
+        const keyStatusDot = document.getElementById('keyStatusDot');
+        const apiWarning = document.getElementById('apiWarning');
+        const generateBtn = document.getElementById('generateBtn');
+        const loader = document.getElementById('loader');
+        const resultSection = document.getElementById('resultSection');
+        const workoutOutput = document.getElementById('workoutOutput');
+        const saveWorkoutBtn = document.getElementById('saveWorkoutBtn');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+
+        let currentMarkdown = '';
+
+        function updateKeyUI() {
+            const key = localStorage.getItem(STORAGE_KEY_API);
+            const model = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-3.5-flash-lite';
+            modelInput.value = model;
+            if (key) {
+                keyStatusDot.classList.replace('bg-red-500', 'bg-emerald-500');
+                apiWarning.classList.add('hidden');
+                apiKeyInput.value = key;
+            } else {
+                keyStatusDot.classList.replace('bg-emerald-500', 'bg-red-500');
+                apiWarning.classList.remove('hidden');
+                apiKeyInput.value = '';
+            }
+        }
+
+        openSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('hidden'));
+        closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+
+        saveKeyBtn.addEventListener('click', () => {
+            const key = apiKeyInput.value.trim();
+            const model = modelInput.value.trim() || 'gemini-3.5-flash-lite';
+            if (key) {
+                localStorage.setItem(STORAGE_KEY_API, key);
+                localStorage.setItem(STORAGE_KEY_MODEL, model);
+                updateKeyUI();
+                settingsModal.classList.add('hidden');
+            } else {
+                alert('Inserisci una chiave API valida.');
+            }
+        });
+
+        clearKeyBtn.addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY_API);
+            updateKeyUI();
+            settingsModal.classList.add('hidden');
+        });
+
+        // Generazione Scheda
+        generateBtn.addEventListener('click', async () => {
+            const apiKey = localStorage.getItem(STORAGE_KEY_API);
+            const model = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-3.5-flash-lite';
+
+            if (!apiKey) {
+                settingsModal.classList.remove('hidden');
+                return;
+            }
+
+            const age = document.getElementById('age').value;
+            const height = document.getElementById('height').value;
+            const weight = document.getElementById('weight').value;
+            const goal = document.getElementById('goal').value;
+            const frequency = document.getElementById('frequency').value;
+            const level = document.getElementById('level').value;
+            const equipment = document.getElementById('equipment').value;
+            const notes = document.getElementById('notes').value;
+
+            const prompt = `Agisci come un preparatore atletico esperto e fisiologo dello sport. 
+Crea una scheda di allenamento completa e scientificamente fondata, attenendoti rigorosamente alle linee guida ufficiali e accreditate per il fitness (ACSM - American College of Sports Medicine, NSCA - National Strength and Conditioning Association, principi di volume settimanale e sovraccarico progressivo basati su evidenze scientifiche come Schoenfeld/Helms).
+
+DATI ATLETA:
+- Età: ${age} anni | Altezza: ${height} cm | Peso: ${weight} kg
+- Livello: ${level}
+- Obiettivo: ${goal}
+- Frequenza / Split: ${frequency}
+- Attrezzatura: ${equipment}
+- Note, focus muscolari e carichi: ${notes}
+
+FORMATO DI RISPOSTA RICHIESTO (in italiano, usa Markdown pulito):
+1. Breve introduzione tecnica (Volume settimanale stimato per gruppo muscolare, intensità/RIR e criteri di progressione).
+2. Tabelle chiare per ogni giorno di allenamento con colonne: Esercizio | Serie x Ripetizioni | RIR / Intensità | Recupero | Note Tecniche.
+3. Criteri di sovraccarico progressivo (quando aumentare carico o ripetizioni).
+4. Breve riferimento ai principi scientifici/istituzionali applicati (es. linee guida ACSM/NSCA o ExRx).`;
+
+            loader.classList.remove('hidden');
+            resultSection.classList.add('hidden');
+            generateBtn.disabled = true;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { temperature: 0.4 }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error?.message || 'Errore nella chiamata alle API Gemini');
+                }
+
+                currentMarkdown = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessun contenuto generato.';
+                workoutOutput.innerHTML = marked.parse(currentMarkdown);
+                resultSection.classList.remove('hidden');
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (err) {
+                alert('Errore: ' + err.message);
+            } finally {
+                loader.classList.add('hidden');
+                generateBtn.disabled = false;
+            }
+        });
+
+        // Gestione salvataggio locale
+        function renderHistory() {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+            if (saved.length === 0) {
+                historySection.classList.add('hidden');
+                return;
+            }
+            historySection.classList.remove('hidden');
+            historyList.innerHTML = '';
+            saved.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 flex justify-between items-center gap-3';
+                card.innerHTML = `
+                    <div class="truncate cursor-pointer flex-1" onclick="loadSaved(${index})">
+                        <p class="text-sm font-medium text-slate-200 truncate">${item.title}</p>
+                        <p class="text-[11px] text-slate-500">${item.date}</p>
+                    </div>
+                    <button onclick="deleteSaved(${index})" class="text-slate-500 hover:text-red-400 text-xs px-2 py-1">Elimina</button>
+                `;
+                historyList.appendChild(card);
+            });
+        }
+
+        saveWorkoutBtn.addEventListener('click', () => {
+            if (!currentMarkdown) return;
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+            const goalText = document.getElementById('goal').value;
+            const freqText = document.getElementById('frequency').value.split('(')[0].trim();
+            saved.unsh
